@@ -29,9 +29,10 @@ variable "instance_type" {
   default = "t2.micro"
 }
 
-resource "aws_security_group" "web_sg" {
-  name        = "terrasync-web-sg"
-  description = "Allow SSH, HTTP, HTTPS"
+# Security Group for EC2 - 1
+resource "aws_security_group" "terrasync1_sg" {
+  name        = "terrasync1SG"
+  description = "Allow SSH, HTTP, HTTPS for terrasync EC2 1"
 
   ingress {
     description = "SSH"
@@ -65,15 +66,58 @@ resource "aws_security_group" "web_sg" {
   }
 
   tags = {
-    Name    = "terrasync-web-sg"
+    Name    = "terrasync1SG"
     Project = "terrasync"
   }
 }
 
+# Security Group for EC2 - 2
+resource "aws_security_group" "terrasync2_sg" {
+  name        = "terrasync2SG"
+  description = "Allow SSH, HTTP, HTTPS for terrasync EC2 2"
+
+  ingress {
+    description = "SSH"
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    description = "HTTP"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    description = "HTTPS"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name    = "terrasync2SG"
+    Project = "terrasync"
+  }
+}
+
+# EC2 Instance - 1
 resource "aws_instance" "terrasync_1" {
   ami                    = var.ami_id
   instance_type          = var.instance_type
-  vpc_security_group_ids = [aws_security_group.web_sg.id]
+  vpc_security_group_ids = [aws_security_group.terrasync1_sg.id]
 
   tags = {
     Name    = "terrasync-1"
@@ -82,10 +126,11 @@ resource "aws_instance" "terrasync_1" {
   }
 }
 
+# EC2 Instance - 2
 resource "aws_instance" "terrasync_2" {
   ami                    = var.ami_id
   instance_type          = var.instance_type
-  vpc_security_group_ids = [aws_security_group.web_sg.id]
+  vpc_security_group_ids = [aws_security_group.terrasync2_sg.id]
 
   tags = {
     Name    = "terrasync-2"
@@ -94,6 +139,7 @@ resource "aws_instance" "terrasync_2" {
   }
 }
 
+# S3 Bucket - 1
 resource "aws_s3_bucket" "bucket_1" {
   bucket = "terrasync-test-bucket-1-12345"
 
@@ -104,6 +150,7 @@ resource "aws_s3_bucket" "bucket_1" {
   }
 }
 
+# S3 Bucket - 2
 resource "aws_s3_bucket" "bucket_2" {
   bucket = "terrasync-test-bucket-2-12345"
 
