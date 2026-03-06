@@ -25,10 +25,6 @@ variable "ami_id" {
   default     = "ami-03f4878755434977f"
 }
 
-variable "instance_type" {
-  default = "t2.micro"
-}
-
 # Security Group for EC2 - 1
 resource "aws_security_group" "terrasync1_sg" {
   name        = "terrasync1SG"
@@ -116,7 +112,7 @@ resource "aws_security_group" "terrasync2_sg" {
 # EC2 Instance - 1
 resource "aws_instance" "terrasync_1" {
   ami                    = var.ami_id
-  instance_type          = var.instance_type
+  instance_type          = "t2,micro"
   vpc_security_group_ids = [aws_security_group.terrasync1_sg.id]
 
   tags = {
@@ -129,7 +125,7 @@ resource "aws_instance" "terrasync_1" {
 # EC2 Instance - 2
 resource "aws_instance" "terrasync_2" {
   ami                    = var.ami_id
-  instance_type          = var.instance_type
+  instance_type          = "t2.micro"
   vpc_security_group_ids = [aws_security_group.terrasync2_sg.id]
 
   tags = {
@@ -140,23 +136,23 @@ resource "aws_instance" "terrasync_2" {
 }
 
 # S3 Bucket - 1
-resource "aws_s3_bucket" "bucket_1" {
-  bucket = "terrasync-test-bucket-1-12345"
-
-  tags = {
-    Name    = "terrasync-bucket-1"
-    Project = "terrasync"
-    Purpose = "testing"
-  }
-}
-
-# S3 Bucket - 2
-resource "aws_s3_bucket" "bucket_2" {
-  bucket = "terrasync-test-bucket-2-12345"
-
-  tags = {
-    Name    = "terrasync-bucket-2"
-    Project = "terrasync"
-    Purpose = "testing"
-  }
-}
+#resource "aws_s3_bucket" "bucket_1" {
+#  bucket = "terrasync-test-bucket-1-12345"
+#
+#  tags = {
+#    Name    = "terrasync-bucket-1"
+#    Project = "terrasync"
+#    Purpose = "testing"
+#  }
+#}
+#
+## S3 Bucket - 2
+#resource "aws_s3_bucket" "bucket_2" {
+#  bucket = "terrasync-test-bucket-2-12345"
+#
+#  tags = {
+#    Name    = "terrasync-bucket-2"
+#    Project = "terrasync"
+#    Purpose = "testing"
+#  }
+#}
