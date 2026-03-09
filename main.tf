@@ -112,7 +112,7 @@ resource "aws_security_group" "terrasync2_sg" {
 # EC2 Instance - 1
 resource "aws_instance" "terrasync_1" {
   ami                    = var.ami_id
-  instance_type          = "t2,micro"
+  instance_type          = "t2.micro"
   vpc_security_group_ids = [aws_security_group.terrasync1_sg.id]
 
   tags = {
